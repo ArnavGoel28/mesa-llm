@@ -232,12 +232,15 @@ class SimulationRecorder:
         if self.events and self.events[-1].event_type == "simulation_end":
             self.events.pop()
 
+        # Count the "simulation_end" marker appended below
+        total_events = len(self.events) + 1
+
         # Update metadata with final state
         self.simulation_metadata.update(
             {
                 "end_time": datetime.now(UTC).isoformat(),
                 "total_steps": self.model.steps,
-                "total_events": len(self.events),
+                "total_events": total_events,
                 "total_agents": len(self.model.agents),
                 "duration_minutes": (
                     datetime.now(UTC) - self.start_time
@@ -276,7 +279,7 @@ class SimulationRecorder:
                     )
                 ),
                 "final_step": self.model.steps,
-                "total_events": len(self.events),
+                "total_events": total_events,
             },
             metadata={"source": "model"},
         )

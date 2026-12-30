@@ -259,6 +259,21 @@ class TestSimulationRecorder:
         # Check agent summaries
         assert "123" in data["agent_summaries"]
 
+    def test_save_total_events_matches_saved_events(self, recorder, mock_model):
+        """Every total counts the simulation_end marker, on each save (issue #415)."""
+        mock_model.max_steps = 10
+        recorder.record_event("observation", {"seen": "a"}, agent_id=1)
+
+        for expected in (2, 3):
+            with open(recorder.save(filename="total.json")) as f:
+                data = json.load(f)
+
+            assert len(data["events"]) == expected
+            assert data["metadata"]["total_events"] == expected
+            assert data["events"][-1]["content"]["total_events"] == expected
+            assert recorder.get_stats()["total_events"] == expected
+            recorder.record_event("plan", {"do": "b"}, agent_id=1)
+
     def test_save_pickle_format_warns(self, recorder, temp_dir):
         """Test saving recording in pickle format emits a deprecation warning."""
         recorder.model.max_steps = 10
